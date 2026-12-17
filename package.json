@@ -1,0 +1,13 @@
+{
+  "name": "fretlab-audio-to-tab",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Vietnamese audio-to-guitar-tab analysis web app",
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy public"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

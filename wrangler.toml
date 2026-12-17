@@ -1,0 +1,6 @@
+name = "fretlab-audio-to-tab"
+compatibility_date = "2026-12-17"
+pages_build_output_dir = "./public"
+
+[secrets]
+required = ["JAM_JAM_API_KEY"]
