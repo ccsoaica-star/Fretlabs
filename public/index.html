@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#07111f" />
+  <meta name="description" content="FretLab — chuyển audio thành guitar tab, nốt, hợp âm, scale và BPM." />
+  <title>FretLab — Audio to Guitar Tab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="FretLab trang chủ">
+        <span class="brand-mark">F</span>
+        <span>FRET<span class="brand-light">LAB</span></span>
+        <span class="beta">BETA</span>
+      </a>
+      <div class="top-meta">
+        <span class="engine-dot"></span>
+        <span>Audio analysis workspace</span>
+        <span class="top-divider"></span>
+        <span class="mono">STANDARD TUNING · E A D G B E</span>
+      </div>
+      <a class="help-link" href="https://jam-jam.org/developers/" target="_blank" rel="noreferrer">API / Hướng dẫn ↗</a>
+    </header>
+
+    <main id="top">
+      <section class="hero-row">
+        <div>
+          <div class="eyebrow">GUITAR TRANSCRIPTION WORKSPACE</div>
+          <h1>Nghe audio.<br><span>Nhìn thấy âm nhạc.</span></h1>
+          <p class="hero-copy">Chuyển bản thu thành guitar tab, nốt nhạc, hợp âm, scale và tempo trong một giao diện luyện tập.</p>
+        </div>
+        <div class="hero-stats">
+          <div><strong>6</strong><span>Dây đàn</span></div>
+          <div><strong>24</strong><span>Ngăn phím</span></div>
+          <div><strong>∞</strong><span>Ý tưởng riff</span></div>
+        </div>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="panel upload-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">01 / SOURCE AUDIO</div>
+              <h2>Tải bản thu lên</h2>
+            </div>
+            <span class="step-tag">INPUT</span>
+          </div>
+
+          <label class="dropzone" id="dropzone" for="audioFile">
+            <input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac,.aiff,.webm" />
+            <span class="upload-icon">↑</span>
+            <strong>Kéo thả audio vào đây</strong>
+            <span class="drop-sub">hoặc <u>chọn file từ thiết bị</u></span>
+            <span class="file-types">MP3 · WAV · FLAC · M4A · OGG · AAC</span>
+          </label>
+
+          <div class="file-card hidden" id="fileCard">
+            <div class="file-icon">♫</div>
+            <div class="file-info"><strong id="fileName">audio.wav</strong><span id="fileMeta">Đang tải...</span></div>
+            <button class="icon-button" id="removeFile" type="button" aria-label="Xóa file">×</button>
+          </div>
+
+          <div class="audio-preview hidden" id="audioPreviewWrap">
+            <div class="audio-label"><span class="live-dot"></span> PREVIEW</div>
+            <audio id="audioPreview" controls></audio>
+          </div>
+
+          <div class="setting-label">LOẠI PHÂN TÍCH</div>
+          <div class="analysis-options" id="analysisOptions">
+            <label class="option-card selected"><input type="radio" name="output" value="ascii-tab" checked><span class="option-icon">≋</span><span><b>Guitar tab</b><small>Bản tab dạng ký tự</small></span><i>✓</i></label>
+            <label class="option-card"><input type="radio" name="output" value="melody-json"><span class="option-icon">♫</span><span><b>Nốt / Melody</b><small>Danh sách note theo thời gian</small></span><i>✓</i></label>
+            <label class="option-card"><input type="radio" name="output" value="chords-lab"><span class="option-icon">⌘</span><span><b>Hợp âm</b><small>Chord progression</small></span><i>✓</i></label>
+            <label class="option-card"><input type="radio" name="output" value="key-bpm"><span class="option-icon">◉</span><span><b>Tông / BPM</b><small>Key, tempo và scale gợi ý</small></span><i>✓</i></label>
+            <label class="option-card"><input type="radio" name="output" value="pdf-tab"><span class="option-icon">▤</span><span><b>PDF Guitar Tab</b><small>Tab để in hoặc lưu</small></span><i>✓</i></label>
+            <label class="option-card"><input type="radio" name="output" value="midi"><span class="option-icon">▥</span><span><b>MIDI</b><small>Xuất sang DAW / Guitar Pro</small></span><i>✓</i></label>
+          </div>
+
+          <button class="primary-button" id="analyzeButton" type="button" disabled>
+            <span>Phân tích audio</span><b>→</b>
+          </button>
+          <p class="privacy-note"><span>⌑</span> Audio được gửi tới dịch vụ phân tích bên ngoài để xử lý. Không tải file nhạy cảm hoặc file bạn không có quyền sử dụng.</p>
+        </div>
+
+        <div class="panel overview-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">02 / ANALYSIS OVERVIEW</div>
+              <h2>Tổng quan bản nhạc</h2>
+            </div>
+            <span class="status-pill" id="statusPill"><i></i> CHƯA PHÂN TÍCH</span>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-card"><span>KEY / TÔNG</span><strong id="keyValue">—</strong><small id="scaleValue">Chưa có dữ liệu</small></div>
+            <div class="metric-card"><span>TEMPO</span><strong id="bpmValue">— <em>BPM</em></strong><small>Nhịp độ ước lượng</small></div>
+            <div class="metric-card"><span>TIME SIGNATURE</span><strong id="timeValue">—</strong><small>Nhịp / phách</small></div>
+          </div>
+
+          <div class="progress-wrap hidden" id="progressWrap">
+            <div class="progress-top"><span id="progressLabel">Đang gửi audio...</span><b id="progressPercent">0%</b></div>
+            <div class="progress-track"><span id="progressBar"></span></div>
+            <small id="progressDetail">Đang khởi tạo tác vụ phân tích.</small>
+          </div>
+
+          <div class="chord-section">
+            <div class="section-line"><h3>HỢP ÂM PHÁT HIỆN</h3><span id="chordCount">0 CHORDS</span></div>
+            <div class="chord-list empty-state" id="chordList"><span>Hợp âm sẽ xuất hiện tại đây sau khi chạy phân tích.</span></div>
+          </div>
+
+          <div class="result-actions hidden" id="resultActions">
+            <button class="secondary-button" id="downloadButton" type="button">↓ Tải kết quả</button>
+            <button class="text-button" id="copyButton" type="button">Sao chép nội dung</button>
+          </div>
+          <div class="notice hidden" id="notice" role="status"></div>
+        </div>
+      </section>
+
+      <section class="panel fretboard-panel">
+        <div class="panel-heading board-heading">
+          <div>
+            <div class="eyebrow">03 / FRETBOARD MAPPER</div>
+            <h2>Bản đồ cần đàn</h2>
+          </div>
+          <div class="legend"><span><i class="legend-scale"></i> Nốt trong scale</span><span><i class="legend-root"></i> Root note</span><span class="mono">E A D G B E</span></div>
+        </div>
+        <div class="fretboard-empty" id="fretboardEmpty">Chạy phân tích <b>Tông / BPM</b> để đánh dấu các nốt thuộc scale trên cần đàn.</div>
+        <div class="fretboard-scroll hidden" id="fretboardScroll">
+          <div class="fret-numbers" id="fretNumbers"></div>
+          <div class="fretboard" id="fretboard"></div>
+          <div class="fret-labels"><span>DÂY 1 / E4</span><span>DÂY 2 / B3</span><span>DÂY 3 / G3</span><span>DÂY 4 / D3</span><span>DÂY 5 / A2</span><span>DÂY 6 / E2</span></div>
+        </div>
+      </section>
+
+      <section class="panel tab-panel">
+        <div class="panel-heading">
+          <div>
+            <div class="eyebrow">04 / TAB & NOTE VIEWER</div>
+            <h2>Guitar tablature</h2>
+          </div>
+          <div class="tab-toolbar"><span class="sync-dot"></span><span id="tabState">Đang chờ bản tab</span><span class="mono">STANDARD · 6 STRINGS</span></div>
+        </div>
+        <div class="tab-empty" id="tabEmpty">
+          <div class="tab-empty-symbol">𝄞</div>
+          <strong>Chưa có dữ liệu tablature</strong>
+          <span>Chọn “Guitar tab” ở khung bên trái và tải audio để bắt đầu.</span>
+        </div>
+        <pre class="tab-output hidden" id="tabOutput" aria-label="Guitar tablature"></pre>
+      </section>
+
+      <section class="panel notes-panel hidden" id="notesPanel">
+        <div class="panel-heading"><div><div class="eyebrow">05 / NOTE EVENTS</div><h2>Danh sách nốt nhạc</h2></div><span class="step-tag" id="noteCount">0 NOTES</span></div>
+        <div class="table-scroll"><table><thead><tr><th>#</th><th>NOTE</th><th>MIDI</th><th>STRING</th><th>FRET</th><th>START</th><th>DURATION</th></tr></thead><tbody id="noteRows"></tbody></table></div>
+        <pre class="raw-json hidden" id="rawJson"></pre>
+      </section>
+
+      <footer class="footer"><span>FRETLAB <b>·</b> AUDIO TO GUITAR TAB</span><span>Made for guitar players <span class="footer-heart">♥</span></span><span class="footer-disclaimer">Kết quả AI là bản nháp, nên kiểm tra lại trước khi luyện tập hoặc xuất bản.</span></footer>
+    </main>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
